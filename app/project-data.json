@@ -1,0 +1,46 @@
+{
+  "projects": [
+    {
+      "name": "Atlas Mobile",
+      "owner": "Maya Chen",
+      "status": "On Track",
+      "recentActivity": "Beta checklist completed 2 hours ago",
+      "priority": "High"
+    },
+    {
+      "name": "Customer Portal",
+      "owner": "Andre Silva",
+      "status": "At Risk",
+      "recentActivity": "Accessibility review blocked yesterday",
+      "priority": "Urgent"
+    },
+    {
+      "name": "Data Migration",
+      "owner": "Priya Kapoor",
+      "status": "In Progress",
+      "recentActivity": "Archive sync passed 14 minutes ago",
+      "priority": "Medium"
+    },
+    {
+      "name": "Design System",
+      "owner": "Jordan Lee",
+      "status": "On Track",
+      "recentActivity": "New component tokens published today",
+      "priority": "Low"
+    },
+    {
+      "name": "Partner API",
+      "owner": "Sam Rivera",
+      "status": "Needs Review",
+      "recentActivity": "Security findings awaiting triage",
+      "priority": "High"
+    },
+    {
+      "name": "Release Command Center",
+      "owner": "Noah Williams",
+      "status": "In Progress",
+      "recentActivity": "Deployment dry run completed Friday",
+      "priority": "Medium"
+    }
+  ]
+}

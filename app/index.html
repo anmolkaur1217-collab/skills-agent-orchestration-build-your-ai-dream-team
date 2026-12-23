@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard-shell">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Team overview</p>
+          <h1>Project Pulse</h1>
+        </div>
+        <p class="header-summary" id="project-summary" aria-live="polite">Loading projects...</p>
+      </header>
+
+      <section class="dashboard" id="dashboard" aria-label="Project dashboard" aria-busy="true">
+        <p class="state-message">Loading project data...</p>
+      </section>
+    </main>
+
+    <script>
+      const dashboard = document.getElementById("dashboard");
+      const summary = document.getElementById("project-summary");
+
+      function safeClass(value) {
+        return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown";
+      }
+
+      function renderProject(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const statusClass = safeClass(project.status);
+        const priorityClass = safeClass(project.priority);
+
+        card.innerHTML = `
+          <div class="project-card__top">
+            <h2></h2>
+            <span class="badge badge--status badge--${statusClass}"></span>
+          </div>
+          <p class="project-card__owner"><span>Owner</span><strong></strong></p>
+          <dl class="project-card__details">
+            <div>
+              <dt>Recent activity</dt>
+              <dd class="recentActivity"></dd>
+            </div>
+            <div>
+              <dt>Priority</dt>
+              <dd><span class="badge badge--priority badge--${priorityClass}"></span></dd>
+            </div>
+          </dl>
+        `;
+
+        card.querySelector("h2").textContent = project.name;
+        card.querySelector(".badge--status").textContent = project.status;
+        card.querySelector(".project-card__owner strong").textContent = project.owner;
+        card.querySelector(".recentActivity").textContent = project.recentActivity;
+        card.querySelector(".badge--priority").textContent = project.priority;
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Could not load project data (${response.status})`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data is missing a projects array");
+          }
+
+          dashboard.replaceChildren();
+          if (data.projects.length === 0) {
+            dashboard.innerHTML = '<p class="state-message">No projects to show yet.</p>';
+            summary.textContent = "0 active projects";
+            return;
+          }
+
+          const fragment = document.createDocumentFragment();
+          data.projects.forEach((project) => fragment.appendChild(renderProject(project)));
+          dashboard.appendChild(fragment);
+          summary.textContent = `${data.projects.length} project${data.projects.length === 1 ? "" : "s"}`;
+        } catch (error) {
+          dashboard.replaceChildren();
+          const message = document.createElement("p");
+          message.className = "state-message state-message--error";
+          message.textContent = `Unable to display projects. ${error.message}. Check project-data.json and try again.`;
+          dashboard.appendChild(message);
+          summary.textContent = "Dashboard unavailable";
+        } finally {
+          dashboard.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
